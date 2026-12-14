@@ -1736,7 +1736,16 @@ app.get('/', async (req, res) => {
   }
 });
 
+// NZ leads synced in with +61 instead of +64: re-check every 30 minutes.
+const { runNzPhoneFix } = require('./phone-fix');
+async function nzPhoneJob() {
+  try { await runNzPhoneFix(api); }
+  catch (err) { console.error('[nz-phone] failed:', err.response?.data?.message || err.message); }
+}
+
 app.listen(PORT, () => {
   console.log(`Dashboard on :${PORT}`);
   refreshCache();
+  nzPhoneJob();
+  setInterval(nzPhoneJob, 30 * 60 * 1000);
 });
